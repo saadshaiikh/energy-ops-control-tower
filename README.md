@@ -49,11 +49,12 @@ Core tables (see `sql/schema.sql`):
 ```
 cp .env.example .env
 ```
-2. Start Postgres:
+2. (Optional) Add your EIA API key and set `EIA_USE_SAMPLE=0` in `.env` for live data.
+3. Start Postgres:
 ```
 docker compose up -d db
 ```
-3. Create virtual environment and install:
+4. Create virtual environment and install:
 ```
 python -m venv .venv
 source .venv/bin/activate
@@ -114,4 +115,3 @@ make export-report
 make test
 make lint
 ```
-

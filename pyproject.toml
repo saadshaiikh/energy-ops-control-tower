@@ -1,0 +1,40 @@
+[project]
+name = "energy-operations-control-tower"
+version = "0.1.0"
+description = "Energy Operations Control Tower: EIA ingestion, KPI marts, anomaly detection, and Excel reporting."
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "Mohammed Saad Shaikh" }]
+
+dependencies = [
+  "pandas>=2.2.0",
+  "requests>=2.31.0",
+  "SQLAlchemy>=2.0.0",
+  "psycopg2-binary>=2.9.9",
+  "pydantic-settings>=2.1.0",
+  "python-dotenv>=1.0.1",
+  "scikit-learn>=1.4.0",
+  "openpyxl>=3.1.2",
+  "XlsxWriter>=3.2.0",
+  "PyYAML>=6.0.1",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0.0",
+  "ruff>=0.4.0",
+]
+
+[project.scripts]
+energy-ops = "energy_ops_control_tower.cli:main"
+
+[tool.ruff]
+line-length = 100
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501"]
+
+[tool.ruff.isort]
+known-first-party = ["energy_ops_control_tower"]
+
+[tool.pytest.ini_options]
+addopts = "-q"

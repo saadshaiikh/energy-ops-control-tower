@@ -1,0 +1,14 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Debug Pipeline (run-all)",
+      "type": "python",
+      "request": "launch",
+      "module": "energy_ops_control_tower.cli",
+      "args": ["run-all"],
+      "envFile": "${workspaceFolder}/.env",
+      "console": "integratedTerminal"
+    }
+  ]
+}

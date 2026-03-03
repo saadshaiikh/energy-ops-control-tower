@@ -1,0 +1,25 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Install Dependencies",
+      "type": "shell",
+      "command": "python -m venv .venv && . .venv/bin/activate && pip install -e .[dev]"
+    },
+    {
+      "label": "Run Tests",
+      "type": "shell",
+      "command": ". .venv/bin/activate && pytest"
+    },
+    {
+      "label": "Run Pipeline",
+      "type": "shell",
+      "command": ". .venv/bin/activate && energy-ops run-all"
+    },
+    {
+      "label": "Export Report",
+      "type": "shell",
+      "command": ". .venv/bin/activate && energy-ops export-report"
+    }
+  ]
+}

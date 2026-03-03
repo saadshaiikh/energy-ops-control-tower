@@ -1,0 +1,41 @@
+series:
+  - id: PET.RWTC.D
+    display_name: WTI Cushing Spot Price
+    product: crude_oil
+    region: us
+    unit: dollars_per_barrel
+    frequency: daily
+    category: price
+    notes: Benchmark WTI spot price
+  - id: PET.RBRTE.D
+    display_name: Brent Spot Price
+    product: crude_oil
+    region: global
+    unit: dollars_per_barrel
+    frequency: daily
+    category: price
+    notes: Brent spot price (global benchmark)
+  - id: PET.WRFURUS2.W
+    display_name: Refinery Utilization (US)
+    product: refinery_utilization
+    region: us
+    unit: percent
+    frequency: weekly
+    category: utilization
+    notes: Weekly refinery utilization rate
+  - id: PET.WCESTUS1.W
+    display_name: Crude Oil Ending Stocks (US)
+    product: crude_inventory
+    region: us
+    unit: thousand_barrels
+    frequency: weekly
+    category: inventory
+    notes: Total crude oil ending stocks
+  - id: NG.RNGWHHD.D
+    display_name: Henry Hub Natural Gas Spot Price
+    product: natural_gas
+    region: us
+    unit: dollars_per_mmbtu
+    frequency: daily
+    category: price
+    notes: Henry Hub spot price

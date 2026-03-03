@@ -4,7 +4,7 @@ from datetime import timedelta
 import pandas as pd
 from sqlalchemy import text
 
-from ..load.postgres_loader import get_engine, log_etl_step
+from ..load.postgres_loader import check_db_connection, get_engine, log_etl_step
 from ..transform.feature_engineering import build_weekly_features
 
 logger = logging.getLogger(__name__)
@@ -36,6 +36,7 @@ def enrich_weekly_kpis(weekly: pd.DataFrame) -> pd.DataFrame:
 
 def build_weekly_kpis() -> int:
     engine = get_engine()
+    check_db_connection(engine)
     df = pd.read_sql(
         """
         SELECT f.series_id, f.observation_date, f.value, f.unit, f.frequency,

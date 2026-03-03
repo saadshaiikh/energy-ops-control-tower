@@ -2,16 +2,16 @@ import logging
 
 import numpy as np
 import pandas as pd
-from sklearn.ensemble import IsolationForest
 from sqlalchemy import text
 
-from ..load.postgres_loader import get_engine, log_etl_step
+from ..load.postgres_loader import check_db_connection, get_engine, log_etl_step
 
 logger = logging.getLogger(__name__)
 
 
 def score_anomalies() -> int:
     engine = get_engine()
+    check_db_connection(engine)
     df = pd.read_sql(
         """
         SELECT week_start, series_id, product_id, region_id, avg_value, wow_change,
@@ -28,21 +28,35 @@ def score_anomalies() -> int:
     df["z_movement"] = df["deviation_from_rolling"] / df["rolling_4w_volatility"].replace(0, np.nan)
     df["z_movement"] = df["z_movement"].fillna(0)
 
+    logger.info("Starting anomaly scoring")
+    use_sklearn = True
+    try:
+        logger.info("Importing scikit-learn IsolationForest")
+        from sklearn.ensemble import IsolationForest  # type: ignore
+    except ImportError:
+        logger.warning(
+            "scikit-learn not available; using fallback z-score anomaly detection"
+        )
+        use_sklearn = False
+
     outputs = []
     for series_id, group in df.groupby("series_id"):
-        if len(group) < 8:
-            continue
-        features = group[["wow_change", "deviation_from_rolling", "z_movement"]].fillna(0)
-        model = IsolationForest(n_estimators=200, contamination=0.1, random_state=42)
-        model.fit(features)
-        preds = model.predict(features)
-        scores = model.decision_function(features)
-
         group = group.copy()
-        group["is_anomaly"] = preds == -1
-        group["anomaly_score"] = scores
-        group["reason_code"] = group.apply(_reason_code, axis=1)
-        group["explanation"] = group.apply(_explanation, axis=1)
+        if use_sklearn and len(group) >= 8:
+            features = group[
+                ["wow_change", "deviation_from_rolling", "z_movement"]
+            ].fillna(0)
+            model = IsolationForest(n_estimators=200, contamination=0.1, random_state=42)
+            model.fit(features)
+            preds = model.predict(features)
+            scores = model.decision_function(features)
+
+            group["is_anomaly"] = preds == -1
+            group["anomaly_score"] = scores
+        else:
+            group = _fallback_anomaly_detection(group)
+
+        group = _assign_reason_and_explanation(group)
         outputs.append(group)
 
     if not outputs:
@@ -90,3 +104,20 @@ def _explanation(row: pd.Series) -> str:
         f"WoW change {row['wow_change']:.2f}, deviation {row['deviation_from_rolling']:.2f}, "
         f"z-movement {row['z_movement']:.2f}"
     )
+
+
+def _fallback_anomaly_detection(group: pd.DataFrame) -> pd.DataFrame:
+    group = group.copy()
+    group["anomaly_score"] = group["z_movement"].abs()
+    group["is_anomaly"] = group["anomaly_score"] >= 2.5
+    return group
+
+
+def _assign_reason_and_explanation(group: pd.DataFrame) -> pd.DataFrame:
+    group = group.copy()
+    group["reason_code"] = group.apply(
+        lambda row: _reason_code(row) if row["is_anomaly"] else "normal_behavior",
+        axis=1,
+    )
+    group["explanation"] = group.apply(_explanation, axis=1)
+    return group

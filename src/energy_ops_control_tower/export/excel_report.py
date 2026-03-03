@@ -6,13 +6,14 @@ import pandas as pd
 import yaml
 
 from ..config import settings
-from ..load.postgres_loader import get_engine
+from ..load.postgres_loader import check_db_connection, get_engine
 
 logger = logging.getLogger(__name__)
 
 
 def export_excel_report() -> Path:
     engine = get_engine()
+    check_db_connection(engine)
     output_dir = Path(settings.output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
     output_path = output_dir / "energy_ops_weekly_report.xlsx"
@@ -136,19 +137,21 @@ def export_excel_report() -> Path:
             "=XLOOKUP(\"crude_oil\",Data_Dictionary!C:C,Data_Dictionary!B:B,\"Not found\")",
         )
 
-        # Simple line chart on Dashboard
-        if not dashboard.empty:
-            ws = writer.sheets["Dashboard"]
-            chart = workbook.add_chart({"type": "line"})
-            chart.add_series(
-                {
-                    "name": "Avg KPI Value",
-                    "categories": ["Dashboard", 1, 0, len(dashboard), 0],
-                    "values": ["Dashboard", 1, 2, len(dashboard), 2],
-                }
-            )
-            chart.set_title({"name": "Weekly KPI Trend"})
-            ws.insert_chart("E2", chart)
+        # Embed generated charts if available
+        ws = writer.sheets["Dashboard"]
+        chart_dir = Path(settings.output_dir) / "charts"
+        placements = [
+            ("weekly_price_trend.png", "E2"),
+            ("top_movers.png", "E20"),
+            ("anomalies.png", "E38"),
+            ("forecast.png", "E56"),
+        ]
+        for fname, cell in placements:
+            img_path = chart_dir / fname
+            if img_path.exists():
+                ws.insert_image(cell, str(img_path), {"x_scale": 0.9, "y_scale": 0.9})
+            else:
+                logger.info("Chart missing, skipping embed: %s", img_path)
 
         # Refresh timestamp
         ws = writer.sheets["Executive_Summary"]

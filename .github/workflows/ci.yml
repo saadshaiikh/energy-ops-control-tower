@@ -20,5 +20,7 @@ jobs:
           pip install -e .[dev]
       - name: Lint
         run: ruff check .
+      - name: CLI Smoke Test
+        run: python -m energy_ops_control_tower.cli --help
       - name: Tests
         run: pytest

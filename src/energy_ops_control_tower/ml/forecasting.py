@@ -2,16 +2,23 @@ import logging
 
 import numpy as np
 import pandas as pd
-from sklearn.linear_model import LinearRegression
 from sqlalchemy import text
 
-from ..load.postgres_loader import get_engine, log_etl_step
+from ..load.postgres_loader import check_db_connection, get_engine, log_etl_step
 
 logger = logging.getLogger(__name__)
 
 
 def generate_forecasts() -> int:
     engine = get_engine()
+    check_db_connection(engine)
+    logger.info("Starting forecast generation")
+    try:
+        logger.info("Importing scikit-learn LinearRegression")
+        from sklearn.linear_model import LinearRegression  # type: ignore
+    except ImportError:
+        logger.warning("scikit-learn not available; skipping forecast generation")
+        return 0
     df = pd.read_sql(
         """
         SELECT week_start, series_id, product_id, region_id, avg_value

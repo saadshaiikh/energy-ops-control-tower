@@ -104,7 +104,7 @@ python -m energy_ops_control_tower.cli run-all
 output/energy_ops_weekly_report.xlsx
 ```
 
-## Local Setup (Detailed)
+## Local Setup
 - Use host `127.0.0.1` and port `5433` to avoid `localhost` IPv6 resolution issues on macOS.
 - If you change database credentials, reset the volume:
 ```
@@ -208,7 +208,7 @@ docker compose exec db sh -c 'cat "$(psql -U energy -d postgres -Atqc "SHOW hba_
 - Add a lightweight API for serving KPIs
 - Add scheduled orchestration (cron/Airflow)
 
-## Resume-Ready Summary Bullets
+## Summary
 - Built a Python + PostgreSQL energy operations control tower that ingests EIA commodity data, computes weekly KPI marts, flags anomalies, and exports a stakeholder-ready Excel reporting pack.
 - Implemented a clean ETL pipeline with schema validation, dimensional modeling, and reproducible analytics layers for operational decision support.
 - Automated KPI visualizations and executive dashboards with embedded charts and forecast summaries.
